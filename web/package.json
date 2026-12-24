@@ -1,0 +1,50 @@
+{
+  "name": "bionics-scan-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack FRC inventory website converted from the BionicsSCAN Android app.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:studio": "drizzle-kit studio",
+    "inventory:migrate:bionic": "tsx scripts/migrate-to-bionic-inventory.ts",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@bwip-js/node": "^4.11.2",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
+    "dotenv": "^17.2.1",
+    "drizzle-orm": "^0.45.2",
+    "googleapis": "^174.0.1",
+    "lucide-react": "^0.468.0",
+    "next": "16.3.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.13.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "^0.31.4",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "16.3.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
