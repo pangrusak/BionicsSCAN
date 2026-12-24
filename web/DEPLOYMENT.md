@@ -2,26 +2,25 @@
 
 This procedure uses Vercel for the website and Neon for PostgreSQL.
 
-## 1. Create a GitHub repository
+## Switch an existing Vercel project
 
-Open a terminal in this project folder.
+1. Push the combined branch to `pangrusak/BionicsSCAN` on GitHub.
+2. In the existing project's Git settings, switch the connected repository from `pangrusak/BionicsSCAN_web` to `pangrusak/BionicsSCAN`.
+3. In Build and Deployment settings, set **Root Directory** to `web` and keep the Next.js preset with default build and install commands.
+4. Confirm the production branch is `main` and the existing database and environment variables are still connected.
+5. Deploy the latest commit on `main` with the new settings and follow step 7 below. Skip database setup and seeding for an existing database.
 
-Run these commands:
+See [Vercel's monorepo guide](https://vercel.com/docs/monorepos).
 
-```bash
-git init
-git add .
-git commit -m "Create BionicsSCAN web application"
-git branch -M main
-git remote add origin YOUR_GITHUB_REPOSITORY_URL
-git push -u origin main
-```
+## 1. Push the combined repository for a new project
+
+From the BionicsSCAN repository root, run `git push origin main`.
 
 ## 2. Create the Vercel project
 
 1. Sign in to Vercel.
 2. Select **Add New Project**.
-3. Import the GitHub repository.
+3. Import the BionicsSCAN repository and set **Root Directory** to `web`.
 4. Keep the detected Next.js framework.
 5. Do not add a build override.
 6. Select **Deploy**.

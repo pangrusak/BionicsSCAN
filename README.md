@@ -9,6 +9,12 @@
 
 **BionicsSCAN** is a high-performance, mobile-first inventory management and hardware scanning platform engineered specifically for **FIRST Robotics Competition (FRC)** teams. Designed to thrive in high-tempo pit environments, BionicsSCAN combines rapid **physical hardware barcode scanning (Bluetooth/USB HID)** with an **offline-first local database** and real-time cloud synchronization via the **Bionic Inventory REST API**.
 
+## Android and web
+
+Open the repository root in Android Studio. For the [Next.js app](web/README.md), run `cd web` before running npm commands.
+
+For [Vercel deployment](web/DEPLOYMENT.md), connect the BionicsSCAN repository and set **Root Directory** to `web`.
+
 ---
 
 ## 📑 Table of Contents

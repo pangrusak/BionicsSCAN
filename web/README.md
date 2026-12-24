@@ -1,5 +1,7 @@
 # BionicsSCAN Web
 
+Run the commands below from the `web` directory of BionicsSCAN.
+
 BionicsSCAN Web converts the Kotlin Android application into a full-stack website.
 
 The website preserves the four inventory categories, barcode scans, check-in, checkout, labels, and quantity control.
@@ -122,10 +124,10 @@ The file creates both tables and inserts all 82 inventory records.
 
 Read `DEPLOYMENT.md` for the complete publication process.
 
-The required flow is:
+For an existing project, follow the [repository switch instructions](DEPLOYMENT.md). For a new project, follow these steps.
 
-1. Push this folder to a GitHub repository.
-2. Import the repository into Vercel.
+1. Push the combined BionicsSCAN repository to GitHub.
+2. Import it into Vercel and set **Root Directory** to `web`.
 3. Add a Neon Postgres integration.
 4. Confirm that Vercel created `DATABASE_URL`.
 5. Add `APP_PASSWORD` and `SESSION_SECRET`.
