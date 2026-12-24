@@ -185,3 +185,7 @@ The Android app used Google Sheets as cloud storage. This version uses PostgreSQ
 The Android app synchronized every two seconds. This version refreshes visible inventory every 15 seconds.
 
 The longer interval reduces server and database requests on a public website.
+
+## External integrations
+
+See the [read-only agent API](docs/agent-api.md) for scoped keys, data sources, examples and HTTP verification.
