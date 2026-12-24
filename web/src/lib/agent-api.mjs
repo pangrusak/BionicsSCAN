@@ -31,15 +31,7 @@ function authorize(request, resource, config) {
 }
 
 async function catalogRows(resource, env, listInventory) {
-  // With no external catalog, the four existing scanner categories are available.
-  // Once a catalog is configured its publication decisions are authoritative.
-  if (!env.SCAN_CATALOG_URL && !env.SCAN_CATALOG_JSON &&
-      (resource === "parts" || resource === "hardware-skus")) {
-    const items = await listInventory();
-    return items.map(item => ({
-      id: item.id, sku: item.barcode, name: item.name, category: item.inventoryType,
-    }));
-  }
+  if (!env.SCAN_CATALOG_URL && !env.SCAN_CATALOG_JSON) return listInventory(resource);
   let catalog;
   if (env.SCAN_CATALOG_URL) {
     const url = new URL(env.SCAN_CATALOG_URL);
@@ -104,7 +96,7 @@ export async function readCollection(request, resource, listInventory, env = pro
     if (status !== 200) return reply(status, { error: status === 401 ? "unauthorized" : "forbidden" });
     const query = parseQuery(request.url, fields);
     if (!query) return reply(400, { error: "invalid_query" });
-    const rows = resource === "inventory" ? await listInventory() : await catalogRows(resource, env, listInventory);
+    const rows = resource === "inventory" ? await listInventory(resource) : await catalogRows(resource, env, listInventory);
     const projected = rows.map(row => project(row, fields));
     if (new Set(projected.map(row => row.id)).size !== projected.length) throw new Error();
     const results = projected.filter(query.matches);

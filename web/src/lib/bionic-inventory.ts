@@ -427,3 +427,61 @@ export async function pingBionicInventory(): Promise<boolean> {
     return false;
   }
 }
+// The backend also accepts parts outside the scanner's four typed categories.
+// Validate only the shared envelope here, then project each collection separately.
+const catalogEnvelope = z.object({
+  inventory: z.array(z.object({
+    id: z.string().min(1),
+    name: z.string(),
+    mfgPartNumber: z.string(),
+    metadata: z.record(z.string(), z.unknown()),
+    quantity: z.number().int(),
+    archivedAt: z.string().nullish(),
+  })),
+});
+
+export async function listAgentRows(resource: string): Promise<unknown[]> {
+  const { inventory } = await requestJson("/inventory", catalogEnvelope, {
+    method: "GET", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
+  });
+  const rows: unknown[] = [];
+  for (const part of inventory) {
+    if (part.archivedAt != null) continue;
+    const { id, name, metadata, quantity } = part;
+    const sku = part.mfgPartNumber;
+    const type = inventoryTypeSchema.safeParse(metadata.inventoryType);
+    const published = z.object({
+      published: z.literal(true),
+      category: z.string().optional(),
+      hardware: z.boolean().optional(),
+      material: z.string().optional(),
+      size: z.union([z.number(), z.string()]).optional(),
+      sizeUnit: z.string().optional(),
+      unit: z.string().optional(),
+      boms: z.array(z.object({
+        id: z.string(), bomId: z.string(), quantity: z.number(), unit: z.string(),
+      })).optional(),
+    }).safeParse(metadata.bionicsScan);
+    const data = published.success ? published.data : undefined;
+    if (metadata.bionicsScan !== undefined && !data) continue;
+
+    if (resource === "inventory" && type.success) {
+      rows.push({ id, inventoryType: type.data, size: metadata.size, quantity, barcode: normalizeBarcode(sku) });
+    } else if (resource === "parts" || resource === "hardware-skus") {
+      const category = data?.category ?? type.data;
+      if (category && (resource === "parts" || (data?.hardware ?? type.success))) {
+        rows.push({ id, name, sku, category });
+      }
+    } else if (resource === "boms" && data?.boms) {
+      for (const line of data.boms) rows.push({ ...line, name, sku });
+    } else if (data?.material && resource === "stock-sizes" && data.sizeUnit) {
+      rows.push({ id, material: data.material, size: data.size, unit: data.sizeUnit });
+    } else if (data?.material && resource === "materials" && data.unit) {
+      rows.push({ id, material: data.material, size: data.size, quantity, unit: data.unit });
+    }
+  }
+  if (!rows.length && ["boms", "materials", "stock-sizes"].includes(resource)) {
+    throw new Error("No published dataset");
+  }
+  return rows;
+}

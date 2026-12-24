@@ -22,7 +22,19 @@ Each path accepts GET. The scope is the final path segment followed by `:read`.
 | `/api/v1/materials` | id, material, size, quantity, unit | Measured material on hand |
 | `/api/v1/inventory` | id, inventoryType, size, quantity, barcode | Live Bionic Inventory scanner items |
 
-With no catalog configured, parts and hardware return scanner items using their barcode as SKU and scanner type as category. This covers belts, gears and sprockets. Grant those scopes only if the scanner catalog may be shared. Live quantities require `inventory:read`. The inventory endpoint uses the existing server-side Bionic Inventory client and its four supported categories. The agent never receives the backend token.
+By default the server calls the [Bionic Inventory backend](https://github.com/TechplexEngineer/bionic-inventory) at `GET /api/inventory`. The server uses its existing `x-api-token` credential. The agent never receives that token. Scanner parts and hardware use the manufacturer part number as SKU and the scanner type as category. Grant these scopes only if the scanner catalog may be shared. Live scanner balances require `inventory:read`.
+
+### Publish from Bionic Inventory
+
+The backend at revision `8f15875` stores arbitrary JSON part metadata. It has no dedicated BOM endpoint. This API defines an optional `metadata.bionicsScan` object on each active part. The following synthetic example publishes one COTS part with one BOM line.
+
+```json
+{"bionicsScan":{"published":true,"category":"COTS","hardware":true,"boms":[{"id":"line1","bomId":"demo","quantity":2,"unit":"ea"}]}}
+```
+
+The part supplies name and mfgPartNumber. Each BOM line has its own globally unique id and required quantity. On-hand balances and transaction history cannot establish required quantities. With no published lines the API returns 503. A present publication object without explicit approval excludes that part. Archived records are excluded. Existing scanner parts without a publication object remain available in the scanner, parts and hardware collections.
+
+For material stock use fields such as `{"bionicsScan":{"published":true,"material":"6061 aluminum tube","size":"1x2","sizeUnit":"in","unit":"ft"}}`. The backend quantity is an integer, so choose a small enough counting unit. Use the export below for fractional balances. Avoid adding non-scanner parts to a shared scanner inventory until all clients support them.
 
 Add `q` for a case-insensitive substring match across returned values. Field filters are case-insensitive exact matches. All conditions must match. Each parameter may appear once. Values must contain 1–256 characters. Results sort by unique string id. Page numbers start at 1 and `limit` defaults to 25 with a maximum of 100. Keep the same filters and increment `page` while `hasMore` is true. Changes to the source between requests can shift page boundaries.
 
@@ -49,7 +61,7 @@ A successful search with no matches returns 200 and an empty data array. GET err
 
 ## Supply approved catalog data
 
-The inventory client contract documents quantities and part metadata. It does not establish a BOM endpoint. The following is the **input format for this adapter**. Confirm the upstream export and map its records to this format before enabling BOM access. Do not point the adapter at an HTML page or pass a producer token to an agent.
+An optional export overrides the backend for all collections except inventory. Use it when BOMs are maintained separately. Do not point the adapter at an HTML page or pass a producer token to an agent.
 
 Set `SCAN_CATALOG_URL` to a trusted HTTPS JSON export. Optional `SCAN_CATALOG_TOKEN` is sent as a Bearer token only to that URL. Redirects are rejected. Alternatively set `SCAN_CATALOG_JSON` to a small JSON snapshot in the server environment. The URL takes precedence. The whole export is read on each catalog request and filtered in memory, so use a bounded export. Snapshot updates require redeployment.
 

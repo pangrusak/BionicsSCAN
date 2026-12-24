@@ -25,9 +25,9 @@ const env = {
   SCAN_API_KEYS: JSON.stringify([{ sha256, scopes: [...Object.keys(catalog), "inventory"].map(k => k + ":read") }]),
   SCAN_CATALOG_JSON: JSON.stringify(catalog),
 };
-const inventory = async () => [
+const inventory = async resource => resource === "inventory" ? [
   { id: "d", inventoryType: "GEAR", size: 30, quantity: 5, barcode: "G30", actor: "private", name: "Gear 30T" },
-];
+] : [{ id: "d", name: "Gear 30T", sku: "G30", category: "GEAR" }];
 
 // Run Node's HTTP/1.1 client and server over paired streams, without binding a port.
 function get(path, config = env, auth = "Bearer " + token, list = inventory) {

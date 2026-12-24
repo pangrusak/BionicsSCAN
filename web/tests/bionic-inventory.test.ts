@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   BionicInventoryClientError,
   listBionicInventory,
+  listAgentRows,
   mapBionicPart,
 } from "../src/lib/bionic-inventory";
 
@@ -114,4 +115,24 @@ test("Bionic Inventory exposes safe backend failures", async () => {
     process.env.BIONIC_INVENTORY_API_URL = previousUrl;
     process.env.BIONIC_INVENTORY_API_KEY = previousKey;
   }
+});
+
+test("agent backend separates required quantities from stock and excludes private or archived records", async t => {
+  const old = process.env;
+  process.env = { ...old, BIONIC_INVENTORY_API_URL: "https://example.org/api", BIONIC_INVENTORY_API_KEY: "test" };
+  t.after(() => { process.env = old; });
+  const line = { id: "l1", bomId: "fixture", quantity: 2, unit: "ea" };
+  const publication = { published: true, boms: [line], category: "COTS", hardware: true };
+  const part = { ...validPart, metadata: { bionicsScan: publication } };
+  const mock = t.mock.method(globalThis, "fetch", async () => Response.json({ inventory: [
+    part, { ...part, archivedAt: "yesterday" },
+    { ...part, metadata: { bionicsScan: { ...publication, published: false } } },
+    { ...part, metadata: { unrelated: "private" } },
+  ] }));
+  assert.deepEqual(await listAgentRows("boms"), [{ ...line, name: part.name, sku: part.mfgPartNumber }]);
+  assert.equal((await listAgentRows("hardware-skus")).length, 1);
+  assert.deepEqual(await listAgentRows("inventory"), []);
+  mock.mock.mockImplementation(async () => Response.json({ inventory: [validPart] }));
+  await assert.rejects(listAgentRows("boms"), /No published/);
+  assert.equal((await listAgentRows("inventory")).length, 1);
 });
